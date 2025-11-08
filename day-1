@@ -1,0 +1,32 @@
+module fifo2(clk,rst,din,wr,rd,full,empty,dout);
+  input clk,rst,rd,wr;
+  input [7:0]din;
+  output reg [7:0]dout;
+  output full,empty;
+  reg[7:0]mem[7:0];
+  reg [2:0]add_rd;
+  reg [2:0]add_wr;
+  reg [3:0]count;
+  always @ (posedge clk,posedge rst) begin
+     
+    if (rst)begin
+      add_rd <= 0;
+      add_wr <= 0;
+      count <= 0;
+      dout <=0;
+    end
+    else begin
+      if (wr && ~full) begin
+        mem[add_wr] <= din;
+        add_wr <= add_wr+1;
+        count <= count+1;
+      end
+      else if (rd && ~empty) begin
+        dout <= mem[add_rd];
+      add_rd <= add_rd+1;
+        count <= count+1;end
+    end
+    end
+    assign full = (count==8)?1:0;
+    assign empty = (count==0)?1:0;
+    endmodule
